@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Intelligence System — evdigi</title>
+  <meta name="description" content="evdigi's Content Intelligence System turns what you already know into content that works continuously. AI-powered content architecture for organisations with something to say." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Hanken+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --ink:         #15211C;
+      --warm-white:  #F7F6F2;
+      --signal:      #46A87C;
+      --signal-dim:  #2d7055;
+      --ink-60:      rgba(21,33,28,0.6);
+      --ink-12:      rgba(21,33,28,0.12);
+      --ink-06:      rgba(21,33,28,0.06);
+
+      /* spectrum accents — used sparingly */
+      --clay:   #C4704A;
+      --ochre:  #C8A84B;
+      --teal:   #3A8C8C;
+      --plum:   #7A5C8C;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+
+      --type-xs:   0.75rem;
+      --type-sm:   0.875rem;
+      --type-base: 1rem;
+      --type-lg:   1.125rem;
+      --type-xl:   1.375rem;
+      --type-2xl:  1.875rem;
+      --type-3xl:  2.75rem;
+      --type-4xl:  4rem;
+      --type-5xl:  5.5rem;
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--warm-white);
+      color: var(--ink);
+      font-family: 'Hanken Grotesk', sans-serif;
+      font-size: var(--type-base);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── UTILITIES ── */
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--type-xs);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .serif { font-family: 'Newsreader', serif; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 5vw, 3rem);
+    }
+    .container--narrow {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 5vw, 3rem);
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid transparent;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .nav.scrolled {
+      background: rgba(247,246,242,0.95);
+      backdrop-filter: blur(12px);
+      border-color: var(--ink-12);
+    }
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav__logo {
+      font-family: 'Hanken Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: var(--type-lg);
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .nav__logo span { color: var(--signal); }
+    .nav__links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      list-style: none;
+    }
+    .nav__links a {
+      font-size: var(--type-sm);
+      font-weight: 500;
+      color: var(--ink-60);
+      transition: color 0.2s;
+    }
+    .nav__links a:hover { color: var(--ink); }
+    .nav__cta {
+      background: var(--ink);
+      color: var(--warm-white) !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-weight: 500 !important;
+    }
+    .nav__cta:hover { background: var(--signal-dim) !important; color: var(--warm-white) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 10rem 0 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; right: -10%;
+      width: 55%;
+      height: 100%;
+      background: radial-gradient(ellipse at 70% 40%, rgba(70,168,124,0.08) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--signal);
+      margin-bottom: 1.75rem;
+    }
+    .hero__eyebrow::before {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--signal);
+    }
+    .hero__headline {
+      font-family: 'Newsreader', serif;
+      font-size: clamp(var(--type-3xl), 6vw, var(--type-5xl));
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+      margin-bottom: 2rem;
+    }
+    .hero__headline em {
+      font-style: italic;
+      color: var(--signal);
+    }
+    .hero__sub {
+      font-size: var(--type-xl);
+      font-weight: 300;
+      color: var(--ink-60);
+      max-width: 52ch;
+      line-height: 1.5;
+      margin-bottom: 3rem;
+    }
+    .hero__actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.75rem;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: var(--type-base);
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn--primary {
+      background: var(--ink);
+      color: var(--warm-white);
+    }
+    .btn--primary:hover { background: var(--signal-dim); }
+    .btn--ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ink-12);
+    }
+    .btn--ghost:hover { border-color: var(--ink); }
+
+    .hero__stat-row {
+      display: flex;
+      gap: 3rem;
+      margin-top: 5rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--ink-12);
+      flex-wrap: wrap;
+    }
+    .hero__stat-item { }
+    .hero__stat-num {
+      font-family: 'Newsreader', serif;
+      font-size: var(--type-3xl);
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .hero__stat-label {
+      font-size: var(--type-sm);
+      color: var(--ink-60);
+      margin-top: 0.25rem;
+    }
+
+    /* ── SECTION SHARED ── */
+    .section { padding: 6rem 0; }
+    .section--dark {
+      background: var(--ink);
+      color: var(--warm-white);
+    }
+    .section--tinted { background: var(--ink-06); }
+    .section__label {
+      color: var(--signal);
+      margin-bottom: 1rem;
+    }
+    .section__title {
+      font-family: 'Newsreader', serif;
+      font-size: clamp(var(--type-2xl), 4vw, var(--type-4xl));
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+    .section__title em { font-style: italic; color: var(--signal); }
+    .section--dark .section__title em { color: var(--signal); }
+    .section__lead {
+      font-size: var(--type-lg);
+      font-weight: 300;
+      color: var(--ink-60);
+      max-width: 60ch;
+      line-height: 1.6;
+    }
+    .section--dark .section__lead { color: rgba(247,246,242,0.6); }
+
+    /* ── THE PROBLEM ── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 4rem;
+      align-items: start;
+    }
+    .problem-quote {
+      font-family: 'Newsreader', serif;
+      font-size: var(--type-2xl);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.3;
+      color: var(--ink);
+      padding-left: 1.5rem;
+      border-left: 2px solid var(--signal);
+    }
+    .problem-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .problem-list li {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      font-size: var(--type-base);
+      color: var(--ink-60);
+      line-height: 1.5;
+    }
+    .problem-list li::before {
+      content: '—';
+      color: var(--signal);
+      flex-shrink: 0;
+      margin-top: 0.05em;
+    }
+
+    /* ── ARCHITECTURE / FOUR LAYERS ── */
+    .layers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--ink-12);
+      border: 1px solid var(--ink-12);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 3.5rem;
+    }
+    .layer {
+      background: var(--warm-white);
+      padding: 2rem 1.5rem;
+      transition: background 0.2s;
+    }
+    .layer:hover { background: var(--ink-06); }
+    .layer__num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--type-xs);
+      color: var(--signal);
+      letter-spacing: 0.1em;
+      margin-bottom: 1.25rem;
+    }
+    .layer__title {
+      font-family: 'Newsreader', serif;
+      font-size: var(--type-xl);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .layer__desc {
+      font-size: var(--type-sm);
+      color: var(--ink-60);
+      line-height: 1.6;
+    }
+    .layer__tag {
+      display: inline-block;
+      margin-top: 1.25rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-sm);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .layer__tag--capture  { background: rgba(70,168,124,0.12); color: var(--signal-dim); }
+    .layer__tag--process  { background: rgba(196,112,74,0.12);  color: var(--clay); }
+    .layer__tag--publish  { background: rgba(200,168,75,0.12);  color: #9a7d20; }
+    .layer__tag--measure  { background: rgba(122,92,140,0.12);  color: var(--plum); }
+
+    /* ── THREE PRODUCTS ── */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .product-card {
+      border: 1px solid rgba(247,246,242,0.12);
+      border-radius: var(--radius-md);
+      padding: 2.25rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: border-color 0.2s;
+    }
+    .product-card:hover { border-color: rgba(70,168,124,0.4); }
+    .product-card__tier {
+      color: var(--signal);
+    }
+    .product-card__name {
+      font-family: 'Newsreader', serif;
+      font-size: var(--type-2xl);
+      font-weight: 300;
+      line-height: 1.1;
+    }
+    .product-card__tagline {
+      font-size: var(--type-sm);
+      color: rgba(247,246,242,0.6);
+      line-height: 1.5;
+    }
+    .product-card__price {
+      margin-top: auto;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(247,246,242,0.1);
+    }
+    .product-card__price-label {
+      font-size: var(--type-xs);
+      color: rgba(247,246,242,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+    }
+    .product-card__price-value {
+      font-family: 'Newsreader', serif;
+      font-size: var(--type-xl);
+      font-weight: 400;
+    }
+    .product-card__features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      margin-top: 0.5rem;
+    }
+    .product-card__features li {
+      font-size: var(--type-sm);
+      color: rgba(247,246,242,0.65);
+      display: flex;
+      gap: 0.625rem;
+      align-items: flex-start;
+    }
+    .product-card__features li::before {
+      content: '↳';
+      color: var(--signal);
+      flex-shrink: 0;
+    }
+    .product-card--featured {
+      background: rgba(70,168,124,0.08);
+      border-color: var(--signal);
+    }
+    .product-badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      background: var(--signal);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    /* ── WHO IT'S FOR ── */
+    .for-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3.5rem;
+    }
+    .for-card {
+      padding: 2rem;
+      border: 1px solid var(--ink-12);
+      border-radius: var(--radius-md);
+    }
+    .for-card__icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: var(--ink-06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .for-card__title {
+      font-weight: 600;
+      font-size: var(--type-base);
+      margin-bottom: 0.5rem;
+    }
+    .for-card__desc {
+      font-size: var(--type-sm);
+      color: var(--ink-60);
+      line-height: 1.6;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      margin-top: 3.5rem;
+      position: relative;
+    }
+    .process-steps::before {
+      content: '';
+      position: absolute;
+      top: 1.5rem;
+      left: calc(10% + 1.5rem);
+      right: calc(10% + 1.5rem);
+      height: 1px;
+      background: var(--ink-12);
+    }
+    .process-step {
+      text-align: center;
+      padding: 0 1rem;
+    }
+    .process-step__dot {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: var(--warm-white);
+      border: 1px solid var(--ink-12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: var(--type-xs);
+      color: var(--signal);
+      position: relative;
+      z-index: 1;
+    }
+    .process-step__title {
+      font-weight: 600;
+      font-size: var(--type-sm);
+      margin-bottom: 0.5rem;
+    }
+    .process-step__desc {
+      font-size: var(--type-xs);
+      color: var(--ink-60);
+      line-height: 1.5;
+    }
+
+    /* ── LSLC USE CASE (subtle reference without naming client) ── */
+    .case-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 3.5rem;
+    }
+    .case-content { }
+    .case-content__label {
+      color: var(--signal);
+      margin-bottom: 0.75rem;
+    }
+    .case-content__title {
+      font-family: 'Newsreader', serif;
+      font-size: var(--type-2xl);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+    }
+    .case-content__body {
+      font-size: var(--type-base);
+      color: var(--ink-60);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+    .case-outputs {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .case-output {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 1rem 1.25rem;
+      background: var(--ink-06);
+      border-radius: var(--radius-sm);
+      border-left: 2px solid var(--signal);
+    }
+    .case-output__icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1em; }
+    .case-output__text {
+      font-size: var(--type-sm);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .case-output__text strong { font-weight: 600; display: block; margin-bottom: 0.2rem; }
+
+    /* ── CTA ── */
+    .cta-block {
+      text-align: center;
+      padding: 6rem 0;
+    }
+    .cta-block__title {
+      font-family: 'Newsreader', serif;
+      font-size: clamp(var(--type-2xl), 5vw, var(--type-4xl));
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    .cta-block__title em { font-style: italic; color: var(--signal); }
+    .cta-block__sub {
+      font-size: var(--type-lg);
+      color: var(--ink-60);
+      max-width: 48ch;
+      margin: 0 auto 2.5rem;
+      line-height: 1.5;
+    }
+    .cta-block__actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      padding: 2.5rem 0;
+      border-top: 1px solid var(--ink-12);
+    }
+    .footer__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer__copy {
+      font-size: var(--type-sm);
+      color: var(--ink-60);
+    }
+    .footer__links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .footer__links a {
+      font-size: var(--type-sm);
+      color: var(--ink-60);
+      transition: color 0.2s;
+    }
+    .footer__links a:hover { color: var(--ink); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .problem-grid, .case-block { grid-template-columns: 1fr; gap: 2.5rem; }
+      .layers { grid-template-columns: 1fr 1fr; }
+      .products { grid-template-columns: 1fr; }
+      .process-steps { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .process-steps::before { display: none; }
+      .for-grid { grid-template-columns: 1fr; }
+      .nav__links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 8rem 0 4rem; }
+      .layers { grid-template-columns: 1fr; }
+      .hero__stat-row { gap: 2rem; }
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav class="nav" id="nav">
+    <div class="container">
+      <div class="nav__inner">
+        <a href="/" class="nav__logo">ev<span>digi</span></a>
+        <ul class="nav__links">
+          <li><a href="/#services">Services</a></li>
+          <li><a href="/#showreel">Work</a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/content-intelligence" style="color:var(--signal); font-weight:600;">Content Intelligence</a></li>
+          <li><a href="mailto:hello@evdigi.com" class="nav__cta">Book a clarity session →</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <p class="mono hero__eyebrow">Content Intelligence System</p>
+      <h1 class="hero__headline serif">
+        Your expertise,<br /><em>working while you sleep.</em>
+      </h1>
+      <p class="hero__sub">
+        Most organisations are sitting on a gold mine of knowledge — events, expertise, and experience — that disappears the moment it's delivered. The Content Intelligence System captures it, structures it, and turns it into content that keeps working.
+      </p>
+      <div class="hero__actions">
+        <a href="mailto:hello@evdigi.com?subject=Content Intelligence System enquiry" class="btn btn--primary">
+          Start a conversation →
+        </a>
+        <a href="#how-it-works" class="btn btn--ghost">See how it works</a>
+      </div>
+
+      <div class="hero__stat-row fade-up">
+        <div class="hero__stat-item">
+          <div class="hero__stat-num serif">10×</div>
+          <div class="hero__stat-label">more content output from the same source material</div>
+        </div>
+        <div class="hero__stat-item">
+          <div class="hero__stat-num serif">3</div>
+          <div class="hero__stat-label">commercial tiers — from fully managed to self-directed</div>
+        </div>
+        <div class="hero__stat-item">
+          <div class="hero__stat-num serif">∞</div>
+          <div class="hero__stat-label">shelf life for knowledge that would otherwise be lost</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE PROBLEM -->
+  <section class="section section--tinted">
+    <div class="container">
+      <p class="mono section__label">The problem</p>
+      <div class="problem-grid">
+        <blockquote class="problem-quote fade-up">
+          "We deliver brilliant events. We just never know how to make them last."
+        </blockquote>
+        <ul class="problem-list fade-up">
+          <li>Expert knowledge walks out of the room after every webinar, seminar, or panel discussion</li>
+          <li>Organisations produce content reactively — one post here, one video there — with no system behind it</li>
+          <li>Marketing teams spend time on creation when they should be spending it on strategy</li>
+          <li>Competitors who think in systems are building searchable, discoverable, monetisable archives — while everyone else starts from zero every time</li>
+          <li>AI is already doing this for them — the question is whether you control it or they do</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT IT IS -->
+  <section class="section">
+    <div class="container">
+      <p class="mono section__label">What it is</p>
+      <h2 class="section__title">A four-layer <em>architecture</em><br/>not a content calendar.</h2>
+      <p class="section__lead">CIS is a structured AI-powered workflow that sits on top of whatever you already produce — events, interviews, expertise — and systematically turns it into content assets across every channel.</p>
+
+      <div class="layers fade-up">
+        <div class="layer">
+          <div class="layer__num">Layer 01</div>
+          <h3 class="layer__title serif">Capture</h3>
+          <p class="layer__desc">Every event, webinar, panel, interview, or expert session is recorded, transcribed, and structured into a clean source document — the raw material for everything that follows.</p>
+          <span class="layer__tag layer__tag--capture">Input</span>
+        </div>
+        <div class="layer">
+          <div class="layer__num">Layer 02</div>
+          <h3 class="layer__title serif">Process</h3>
+          <p class="layer__desc">AI analysis extracts key themes, insights, quotes, and narrative threads. Each source is broken down into its component parts — ready to be recombined for any format or audience.</p>
+          <span class="layer__tag layer__tag--process">Intelligence</span>
+        </div>
+        <div class="layer">
+          <div class="layer__num">Layer 03</div>
+          <h3 class="layer__title serif">Publish</h3>
+          <p class="layer__desc">From a single source: long-form insight papers, social posts, email digests, short-form video clips, searchable knowledge archives — formatted for each channel, in your voice.</p>
+          <span class="layer__tag layer__tag--publish">Output</span>
+        </div>
+        <div class="layer">
+          <div class="layer__num">Layer 04</div>
+          <h3 class="layer__title serif">Measure</h3>
+          <p class="layer__desc">Content performance is tracked, feeding back into the system. What lands becomes the template. What doesn't gets cut. The system gets smarter with every cycle.</p>
+          <span class="layer__tag layer__tag--measure">Learning</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THREE PRODUCTS (DARK) -->
+  <section class="section section--dark">
+    <div class="container">
+      <p class="mono section__label">How we work together</p>
+      <h2 class="section__title">Three ways <em>in.</em></h2>
+      <p class="section__lead">Choose the level of involvement that fits your team, your budget, and where you are right now. You can move between tiers as your needs change.</p>
+
+      <div class="products fade-up">
+
+        <!-- DONE FOR YOU -->
+        <div class="product-card">
+          <p class="mono product-card__tier">Tier 1</p>
+          <h3 class="product-card__name serif">Done For You</h3>
+          <p class="product-card__tagline">Full-service content operation. We capture, process, produce, and publish on your behalf — you focus on your work.</p>
+          <ul class="product-card__features">
+            <li>Monthly content production from your existing events</li>
+            <li>Insight papers, social assets, and email content included</li>
+            <li>Dedicated content calendar managed by evdigi</li>
+            <li>Quarterly strategy review and performance reporting</li>
+          </ul>
+          <div class="product-card__price">
+            <div class="product-card__price-label">Monthly retainer from</div>
+            <div class="product-card__price-value serif">£995 — £3,200</div>
+          </div>
+        </div>
+
+        <!-- DONE WITH YOU -->
+        <div class="product-card product-card--featured">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.25rem;">
+            <p class="mono product-card__tier" style="margin-bottom:0">Tier 2</p>
+            <span class="product-badge">Most popular</span>
+          </div>
+          <h3 class="product-card__name serif">Done With You</h3>
+          <p class="product-card__tagline">We build and install the system inside your organisation — then work alongside your team to run it.</p>
+          <ul class="product-card__features">
+            <li>System architecture and workflow design</li>
+            <li>AI tool selection, setup, and integration</li>
+            <li>Team training and playbook documentation</li>
+            <li>Ongoing advisory and production support</li>
+          </ul>
+          <div class="product-card__price">
+            <div class="product-card__price-label">Setup + monthly from</div>
+            <div class="product-card__price-value serif">£2,500 + £300/mo</div>
+          </div>
+        </div>
+
+        <!-- DO IT YOURSELF -->
+        <div class="product-card">
+          <p class="mono product-card__tier">Tier 3</p>
+          <h3 class="product-card__name serif">Do It Yourself</h3>
+          <p class="product-card__tagline">The CIS Playbook — the full system methodology, licensed to you to implement with your own team.</p>
+          <ul class="product-card__features">
+            <li>Complete playbook and process documentation</li>
+            <li>Prompt libraries and AI workflow templates</li>
+            <li>Onboarding workshop included</li>
+            <li>30-day implementation support period</li>
+          </ul>
+          <div class="product-card__price">
+            <div class="product-card__price-label">One-time licence from</div>
+            <div class="product-card__price-value serif">£1,500 — £3,000</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <p class="mono section__label">How it works</p>
+      <h2 class="section__title">From event to <em>ecosystem</em><br/>in five steps.</h2>
+      <p class="section__lead">This is what happens from the moment your next webinar, seminar, or expert session ends.</p>
+
+      <div class="process-steps fade-up">
+        <div class="process-step">
+          <div class="process-step__dot">01</div>
+          <h4 class="process-step__title">Record</h4>
+          <p class="process-step__desc">Your event is recorded and transcribed to broadcast quality — audio, video, or both.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-step__dot">02</div>
+          <h4 class="process-step__title">Analyse</h4>
+          <p class="process-step__desc">AI identifies themes, key insights, quotable moments, and content opportunities within the transcript.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-step__dot">03</div>
+          <h4 class="process-step__title">Structure</h4>
+          <p class="process-step__desc">Raw insights become structured content briefs — ready to produce in any format, for any channel.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-step__dot">04</div>
+          <h4 class="process-step__title">Produce</h4>
+          <p class="process-step__desc">Content is produced, edited, and formatted: long-form papers, clips, posts, emails, and archive entries.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-step__dot">05</div>
+          <h4 class="process-step__title">Publish & Learn</h4>
+          <p class="process-step__desc">Content goes live, performance is measured, and the data informs the next cycle.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USE CASE / IN PRACTICE -->
+  <section class="section section--tinted">
+    <div class="container">
+      <p class="mono section__label">In practice</p>
+      <div class="case-block">
+        <div class="case-content fade-up">
+          <p class="mono case-content__label">A real-world example</p>
+          <h3 class="case-content__title serif">One expert seminar.<br/>Twelve months of content.</h3>
+          <p class="case-content__body">
+            A professional membership organisation hosts a one-hour webinar on a specialist topic. Attendance is good. Discussion is sharp. Then it's over — and within 48 hours, that knowledge is effectively gone.
+          </p>
+          <p class="case-content__body">
+            With CIS in place, that same hour becomes the foundation for a structured content programme. The insights don't disappear — they compound.
+          </p>
+        </div>
+        <div class="case-outputs fade-up">
+          <div class="case-output">
+            <div class="case-output__icon">📄</div>
+            <div class="case-output__text">
+              <strong>Insight Paper</strong>
+              A structured, citable long-form document suitable for members, media, and archive.
+            </div>
+          </div>
+          <div class="case-output">
+            <div class="case-output__icon">🔍</div>
+            <div class="case-output__text">
+              <strong>Knowledge Archive Entry</strong>
+              Searchable, structured, and permanently accessible — building authority over time.
+            </div>
+          </div>
+          <div class="case-output">
+            <div class="case-output__icon">📱</div>
+            <div class="case-output__text">
+              <strong>Social Content Series</strong>
+              LinkedIn posts, quote cards, and short-form video clips — formatted for each platform.
+            </div>
+          </div>
+          <div class="case-output">
+            <div class="case-output__icon">📧</div>
+            <div class="case-output__text">
+              <strong>Email Digest</strong>
+              A structured summary delivered to your subscriber base — driving traffic back to the archive.
+            </div>
+          </div>
+          <div class="case-output">
+            <div class="case-output__icon">🎬</div>
+            <div class="case-output__text">
+              <strong>Edited Video Asset</strong>
+              Highlights reel and chapter-marked recording — ready for YouTube, website, or CPD library.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHO IT'S FOR -->
+  <section class="section">
+    <div class="container">
+      <p class="mono section__label">Who it's for</p>
+      <h2 class="section__title">Built for organisations that <em>know things</em>.</h2>
+      <p class="section__lead">CIS works best for organisations whose value lies in specialist knowledge — and who need that knowledge to reach further than it currently does.</p>
+
+      <div class="for-grid fade-up">
+        <div class="for-card">
+          <div class="for-card__icon">⚖️</div>
+          <h4 class="for-card__title">Professional Associations</h4>
+          <p class="for-card__desc">Law, finance, shipping, medicine — organisations hosting expert events that need a durable, searchable content output and a way to demonstrate thought leadership to members.</p>
+        </div>
+        <div class="for-card">
+          <div class="for-card__icon">🏥</div>
+          <h4 class="for-card__title">Charities & Not-for-Profits</h4>
+          <p class="for-card__desc">Organisations with meaningful stories and limited marketing resource. CIS provides a systematic way to build presence and donor trust without constant reactive content effort.</p>
+        </div>
+        <div class="for-card">
+          <div class="for-card__icon">🎓</div>
+          <h4 class="for-card__title">Education & Training</h4>
+          <p class="for-card__desc">Institutions and training providers whose course material, lectures, and workshops deserve a longer life — and a wider audience — than a single classroom allows.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section--dark">
+    <div class="container">
+      <div class="cta-block">
+        <h2 class="cta-block__title serif">
+          Ready to make your<br/><em>knowledge work harder?</em>
+        </h2>
+        <p class="cta-block__sub">
+          Start with a conversation. We'll look at what you already produce, identify the content opportunities inside it, and show you what a CIS engagement would look like for your organisation.
+        </p>
+        <div class="cta-block__actions">
+          <a href="mailto:hello@evdigi.com?subject=Content Intelligence System — let's talk" class="btn btn--primary" style="background:var(--signal); color:var(--ink);">
+            Book a discovery call →
+          </a>
+          <a href="/" class="btn btn--ghost" style="border-color:rgba(247,246,242,0.2); color:var(--warm-white);">
+            See our work
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__inner">
+        <p class="footer__copy">© 2026 evdigi. AI-powered media and content. Kent & London.</p>
+        <ul class="footer__links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#services">Services</a></li>
+          <li><a href="/#showreel">Work</a></li>
+          <li><a href="mailto:hello@evdigi.com">hello@evdigi.com</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Scroll-triggered fade-up
+    const fadeEls = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(el => {
+        if (el.isIntersecting) {
+          el.target.classList.add('visible');
+          observer.unobserve(el.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    fadeEls.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
